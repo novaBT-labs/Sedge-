@@ -6,6 +6,8 @@
 
 <p align="center">A local-first, block-based knowledge base. Your notes stay in your own files, on your own machine.</p>
 
+<p align="center"><img src="docs-site/img/sedge.png" width="100%" alt="Sedge with a document tree on the left, a note open in the middle and its backlinks on the right"></p>
+
 ---
 
 ## About this project
