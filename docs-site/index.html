@@ -3,298 +3,596 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sedge — a local-first knowledge base</title>
-<meta name="description" content="Sedge is a local-first, block-based knowledge base. No account, no subscription, your notes stay in your own files.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='114' fill='%233E7F68'/%3E%3Cg fill='none' stroke='%23EAF3EE' stroke-width='26' stroke-linecap='round'%3E%3Cpath d='M256 410 C 256 300, 238 212, 188 140'/%3E%3Cpath d='M256 410 C 256 318, 300 232, 358 176'/%3E%3Cpath d='M256 410 C 256 344, 214 306, 150 284'/%3E%3C/g%3E%3C/svg%3E">
+<title>Sedge: a knowledge base that lives in a folder you own</title>
+<meta name="description" content="Sedge is a local-first, block-based knowledge base for linked notes. No account, no subscription, no telemetry. Your notes are files in a folder you choose, with optional sync to your own S3 or WebDAV storage.">
+<meta property="og:title" content="Sedge: a knowledge base that lives in a folder you own">
+<meta property="og:description" content="Linked notes, backlinks, graph, databases and flashcards. No account, no subscription, no telemetry. Free software under the AGPL.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://novabt-labs.github.io/Sedge-/">
+<meta name="theme-color" content="#0F2A22">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='114' fill='%233E7F68'/%3E%3Cg fill='none' stroke='%23EAF3EE' stroke-width='26' stroke-linecap='round'%3E%3Cpath d='M256 410 C 256 300, 238 212, 188 140'/%3E%3Cpath d='M256 410 C 256 318, 300 232, 358 176'/%3E%3Cpath d='M256 410 C 256 344, 214 306, 150 284'/%3E%3C/g%3E%3Cg fill='%239BD9BC'%3E%3Ccircle cx='188' cy='140' r='21'/%3E%3Ccircle cx='358' cy='176' r='21'/%3E%3Ccircle cx='150' cy='284' r='21'/%3E%3C/g%3E%3Ccircle cx='256' cy='410' r='24' fill='%23EAF3EE'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --paper:#EFF3F0; --surface:#FFFFFF; --surface-2:#E4EBE6;
-  --ink:#141C18; --ink-2:#4A5A52; --ink-3:#7A8A81;
-  --rule:#D4DED8; --rule-2:#BCCAC2;
-  --green:#255246; --accent:#3E7F68; --node:#6FBFA4;
-  --amber:#7E5A18; --amber-soft:#F6EEDC; --amber-rule:#D9B562;
-  --display:"Literata",Georgia,serif;
-  --ui:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* marsh at dusk: the hero and code panes, the same in both themes */
+  --pine:#0F2A22; --pine-2:#16382E; --pine-rule:#27503F;
+  --mist:#E6F0EA; --mist-2:#A9C2B5; --mint:#9BD9BC;
+  /* page */
+  --paper:#EEF3EE; --surface:#FBFDFB; --sunk:#E0E9E2;
+  --ink:#10231C; --ink-2:#44584E; --ink-3:#6C7F75;
+  --rule:#CEDAD2; --rule-2:#B2C3B8;
+  --green:#2E7559; --green-ink:#1F5B44;
+  --spike:#7C5220; --spike-soft:#F4ECDB; --spike-rule:#D5B578;
+  --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --page:1120px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#0E1412; --surface:#161E1A; --surface-2:#1E2823;
-  --ink:#E7EDEA; --ink-2:#A6B4AD; --ink-3:#75857D;
-  --rule:#26322C; --rule-2:#35443C;
-  --green:#9BD9BC; --accent:#6FBFA4; --node:#9BD9BC;
-  --amber:#D9AC5C; --amber-soft:#2A2210; --amber-rule:#6B551F;
+@media (prefers-color-scheme:dark){:root{
+  --paper:#0B1A15; --surface:#11241D; --sunk:#152C24;
+  --ink:#E6F0EA; --ink-2:#A9C2B5; --ink-3:#7E968A;
+  --rule:#213C31; --rule-2:#2F5444;
+  --green:#7CC9A6; --green-ink:#9BD9BC;
+  --spike:#DDB36A; --spike-soft:#2A2312; --spike-rule:#66531F;
 }}
-:root[data-theme="dark"]{
-  --paper:#0E1412; --surface:#161E1A; --surface-2:#1E2823;
-  --ink:#E7EDEA; --ink-2:#A6B4AD; --ink-3:#75857D;
-  --rule:#26322C; --rule-2:#35443C;
-  --green:#9BD9BC; --accent:#6FBFA4; --node:#9BD9BC;
-  --amber:#D9AC5C; --amber-soft:#2A2210; --amber-rule:#6B551F;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);
-  font-family:var(--display);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
-.wrap{max-width:760px;margin:0 auto;padding-inline:22px;padding-block:0 80px}
-a{color:var(--accent);text-underline-offset:2px}
-
-/* hero */
-header{padding-block:72px 40px;text-align:center}
-.mark{width:76px;height:76px;display:block;margin:0 auto 22px}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,8vw,3.6rem);
-  letter-spacing:-.03em;margin:0;line-height:1}
-.tag{font-family:var(--ui);font-size:1.12rem;color:var(--ink-2);margin:16px auto 0;max-width:34ch}
-.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
-.pill{font-family:var(--ui);font-size:12px;font-weight:600;letter-spacing:.04em;
-  background:var(--surface-2);color:var(--ink-2);padding:5px 11px;border-radius:99px}
-
-/* download */
-.dl{background:var(--surface);border:1px solid var(--rule);border-radius:10px;
-  padding:26px 24px;margin-top:36px}
-.dl h2{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.14em;
-  text-transform:uppercase;color:var(--ink-3);margin:0 0 18px}
-.primary{display:flex;align-items:center;justify-content:center;gap:10px;
-  width:100%;background:var(--accent);color:#fff;border:0;border-radius:8px;
-  font-family:var(--ui);font-size:1.05rem;font-weight:600;padding:16px 20px;
-  text-decoration:none;cursor:pointer;transition:background .15s}
-.primary:hover{background:var(--green)}
-:root[data-theme="dark"] .primary{color:#0E1412}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .primary{color:#0E1412}}
-.primary .sz{font-family:var(--mono);font-size:12px;opacity:.8;font-weight:400}
-.others{display:grid;gap:0;margin-top:18px}
-.other{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
-  padding:11px 2px;border-top:1px solid var(--rule);font-family:var(--ui);font-size:14.5px}
-.other:first-child{border-top:1px solid var(--rule-2)}
-.other span{color:var(--ink-2)}
-.other .sz{font-family:var(--mono);font-size:12px;color:var(--ink-3);white-space:nowrap}
-.empty{font-family:var(--ui);font-size:15px;color:var(--ink-2);text-align:center;padding:8px 0}
-.empty code{font-size:13px}
-
-/* install warning */
-.warn{border:1px solid var(--amber-rule);background:var(--amber-soft);
-  border-radius:10px;padding:22px 24px;margin-top:28px}
-.warn h2{font-family:var(--ui);font-size:1rem;font-weight:700;color:var(--amber);margin:0 0 10px}
-.warn p{font-family:var(--ui);font-size:15px;color:var(--ink-2);margin:0 0 14px;max-width:62ch}
-.warn p:last-child{margin-bottom:0}
-.os{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--ink);
-  margin:16px 0 6px;letter-spacing:.01em}
-pre{background:var(--surface);border:1px solid var(--rule);border-radius:6px;
-  padding:12px 14px;overflow-x:auto;margin:0 0 6px;
-  font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--ink)}
-code{font-family:var(--mono);font-size:.87em;background:var(--surface-2);
-  padding:1.5px 5px;border-radius:4px}
-pre code{background:none;padding:0}
-
-/* sections */
-section{padding-block:44px 0}
-h2.sec{font-family:var(--display);font-weight:700;font-size:1.55rem;letter-spacing:-.015em;
-  margin:0 0 14px;text-wrap:balance}
-p{margin:0 0 16px;max-width:64ch}
-.lede{color:var(--ink-2)}
-.feat{display:grid;gap:0;margin-top:8px}
-.feat div{border-top:1px solid var(--rule);padding:15px 0;display:grid;
-  grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start}
-.feat div:last-child{border-bottom:1px solid var(--rule)}
-.feat b{font-family:var(--ui);font-size:15px;font-weight:600;grid-column:2}
-.feat p{grid-column:2;margin:2px 0 0;font-family:var(--ui);font-size:14.5px;color:var(--ink-2)}
-.feat svg{grid-row:span 2;width:18px;height:18px;margin-top:3px;color:var(--accent)}
-
-footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--rule);
-  font-family:var(--ui);font-size:13.5px;color:var(--ink-3);line-height:1.75}
-footer a{color:var(--ink-2)}
-footer strong{color:var(--ink-2);font-weight:600}
-
-@media (max-width:560px){
-  body{font-size:16px}
-  header{padding-block:52px 30px}
-  .other{flex-direction:column;gap:2px}
-}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);
+  font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--green-ink);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:3px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+p{margin:0}
+code,kbd,pre{font-family:var(--mono)}
+code{font-size:.86em;background:var(--sunk);padding:2px 6px;border-radius:4px}
+.shell{max-width:var(--page);margin-inline:auto;padding-inline:28px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:12px;top:12px;z-index:9;background:var(--surface);padding:8px 12px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--pine);color:var(--mist);position:relative;overflow:hidden}
+.hero a{color:var(--mist)}
+.hero :focus-visible{outline-color:var(--mint)}
+.bar{display:flex;align-items:center;gap:28px;padding-block:22px}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:700;
+  font-size:1.3rem;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.bar nav{display:flex;gap:26px;font-size:.94rem}
+.bar nav a{text-decoration:none;color:var(--mist-2)}
+.bar nav a:hover{color:var(--mist)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;
+  align-items:end;padding-block:56px 0}
+.hero-copy{padding-bottom:84px;position:relative;z-index:1}
+.hero h1{font-weight:700;font-size:clamp(2.7rem,6.2vw,4.9rem);line-height:.98;
+  letter-spacing:-.035em;font-variation-settings:"opsz" 96}
+.hero .lede{font-size:1.2rem;line-height:1.55;color:var(--mist-2);max-width:33em;margin-top:26px}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:34px}
+.btn{display:inline-flex;flex-direction:column;gap:1px;background:var(--mint);color:var(--pine);
+  text-decoration:none;font-weight:600;padding:13px 22px;border-radius:9px;line-height:1.3}
+.hero .btn{color:var(--pine)}
+.btn:hover{background:#B6E6CE}
+.btn small{font-family:var(--mono);font-size:.78rem;font-weight:400;opacity:.8}
+.btn-quiet{padding:13px 4px;font-weight:500}
+.never{list-style:none;margin:40px 0 0;padding:22px 0 0;border-top:1px solid var(--pine-rule);
+  display:flex;flex-wrap:wrap;gap:8px 30px;color:var(--mist-2);font-size:.95rem}
+.never li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--mint);margin-right:10px;vertical-align:.1em}
+.stand{width:100%;height:auto;display:block;align-self:end;margin-bottom:-2px}
+.stand .stem{fill:none;stroke:var(--mist);stroke-width:5;stroke-linecap:round;
+  stroke-dasharray:1;stroke-dashoffset:0}
+.stand .edge{fill:none;stroke:var(--mint);stroke-width:1.2;opacity:.34;stroke-dasharray:3 5}
+.stand .node{fill:var(--mint)}
+.stand .root{fill:var(--mist)}
+@media (prefers-reduced-motion:no-preference){
+  .stand .stem{animation:grow 1.5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*90ms)}
+  .stand .node{animation:bud .45s ease-out both;animation-delay:calc(var(--i)*90ms + 1.1s);
+    transform-box:fill-box;transform-origin:center}
+  .stand .edge{animation:fade .9s ease-out 2s both}
+  @keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes bud{from{transform:scale(0)}to{transform:scale(1)}}
+  @keyframes fade{from{opacity:0}to{opacity:.34}}
+}
+
+/* ---------- sections ---------- */
+.sec{padding-block:96px 0}
+.sec:last-of-type{padding-bottom:96px}
+.sec h2{font-weight:700;font-size:clamp(1.9rem,3.6vw,2.75rem);line-height:1.06;letter-spacing:-.028em;
+  max-width:19em}
+.sec .intro{color:var(--ink-2);font-size:1.1rem;max-width:38em;margin-top:18px}
+
+/* ---------- block demo ---------- */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:44px;
+  border:1px solid var(--rule-2);border-radius:14px;overflow:hidden;background:var(--surface)}
+.doc{padding:30px 30px 26px 18px}
+.doc-title{font-family:var(--display);font-weight:700;font-size:1.7rem;letter-spacing:-.02em;
+  padding-left:26px;margin-bottom:10px}
+.blk{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;
+  border-left:3px solid transparent;border-radius:0 8px 8px 0;padding:9px 14px 9px 23px;cursor:pointer;
+  position:relative}
+.blk:hover{background:var(--sunk)}
+.blk[aria-pressed="true"]{background:var(--sunk);border-left-color:var(--green)}
+.blk .h{font-family:var(--display);font-weight:600;font-size:1.22rem;letter-spacing:-.01em}
+.blk .q{display:block;border-left:3px solid var(--rule-2);padding-left:14px;color:var(--ink-2);font-style:italic}
+.ref{color:var(--green-ink);border-bottom:1px dashed currentColor}
+.blk ul{margin:0;padding-left:1.15em}
+.addr{margin:18px 0 0 26px;padding-top:16px;border-top:1px solid var(--rule);font-size:.86rem;color:var(--ink-3)}
+.addr output{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.addr code{font-size:.84rem;color:var(--ink);overflow-wrap:anywhere}
+.copy{font:inherit;font-size:.8rem;font-weight:500;color:var(--green-ink);background:none;
+  border:1px solid var(--rule-2);border-radius:6px;padding:3px 10px;cursor:pointer}
+.copy:hover{border-color:var(--green)}
+.disk{background:var(--pine);color:var(--mist-2);padding:22px 0 24px;min-width:0}
+.path{font-family:var(--mono);font-size:.78rem;color:var(--mist-2);padding:0 24px 14px;
+  border-bottom:1px solid var(--pine-rule);overflow-wrap:anywhere;line-height:1.5}
+.path b{color:var(--mint);font-weight:500}
+.disk pre{margin:0;padding:16px 0 0;font-size:.78rem;line-height:1.72;overflow-x:auto}
+.disk pre span.n{display:block;padding:0 24px;border-left:3px solid transparent;white-space:pre}
+.disk pre span.n.on{background:var(--pine-2);border-left-color:var(--mint);color:var(--mist)}
+.disk pre i{font-style:normal;color:var(--mint)}
+
+/* ---------- fork table ---------- */
+.fork{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.cmp{width:100%;border-collapse:collapse;font-size:.98rem}
+.cmp th,.cmp td{text-align:left;padding:15px 16px 15px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp thead th{font-family:var(--display);font-weight:600;font-size:1rem;border-bottom:2px solid var(--ink)}
+.cmp tbody th{font-weight:500;color:var(--ink-2);width:32%}
+.cmp td:last-child{font-weight:600;color:var(--green-ink)}
+.cmp td:nth-child(2){color:var(--ink-2)}
+.same{margin-top:22px;color:var(--ink-2);font-size:.98rem;max-width:40em}
+
+/* ---------- write path ---------- */
+.path-steps{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  counter-reset:s;border-top:2px solid var(--ink)}
+.path-steps li{counter-increment:s;padding:22px 22px 0 0;position:relative}
+.path-steps li::before{content:counter(s);font-family:var(--display);font-weight:700;font-size:2.5rem;
+  line-height:1;color:var(--green);display:block;margin-bottom:14px}
+.path-steps h3{font-size:1.08rem;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
+.path-steps p{font-size:.94rem;color:var(--ink-2);line-height:1.55}
+.aside{margin-top:44px;padding:24px 28px;background:var(--surface);border-left:4px solid var(--green);
+  border-radius:0 10px 10px 0;max-width:46em}
+.aside strong{font-family:var(--display);font-size:1.15rem;display:block;margin-bottom:6px}
+.aside p{color:var(--ink-2)}
+
+/* ---------- features ---------- */
+.feats{margin:44px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 44px}
+.feats div{padding:22px 0;border-top:1px solid var(--rule-2)}
+.feats dt{font-family:var(--display);font-weight:600;font-size:1.12rem;letter-spacing:-.01em;margin-bottom:6px}
+.feats dd{margin:0;color:var(--ink-2);font-size:.96rem;line-height:1.55}
+
+/* ---------- agents ---------- */
+.agents{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;margin-top:44px}
+.ways{display:grid;gap:26px}
+.ways h3{font-size:1.14rem;font-weight:600;margin-bottom:6px}
+.ways p{color:var(--ink-2);font-size:.98rem}
+.term{background:var(--pine);color:var(--mist);border-radius:12px;overflow:hidden}
+.term figcaption{font-family:var(--mono);font-size:.78rem;color:var(--mist-2);padding:12px 20px;
+  border-bottom:1px solid var(--pine-rule)}
+.term pre{margin:0;padding:18px 20px 20px;font-size:.8rem;line-height:1.7;overflow-x:auto}
+.term pre i{font-style:normal;color:var(--mint)}
+.note{margin-top:14px;font-size:.9rem;color:var(--ink-3);max-width:36em}
+
+/* ---------- download ---------- */
+.get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;margin-top:44px}
+.builds{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.builds a{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:15px 4px;
+  border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink);font-weight:500}
+.builds a:hover{background:var(--surface)}
+.builds a span:last-child{font-family:var(--mono);font-size:.78rem;color:var(--ink-3);font-weight:400;white-space:nowrap}
+.builds li.mine a{font-weight:600;color:var(--green-ink)}
+.builds li.mine a span:first-child::after{content:"your computer";font-family:var(--body);font-size:.74rem;
+  font-weight:500;margin-left:10px;padding:2px 8px;border:1px solid currentColor;border-radius:99px}
+.rel{margin-top:16px;font-size:.92rem;color:var(--ink-3)}
+.warn{background:var(--spike-soft);border:1px solid var(--spike-rule);border-radius:12px;padding:24px 26px}
+.warn h3{font-size:1.14rem;font-weight:600;color:var(--spike);margin-bottom:8px}
+.warn>p{font-size:.96rem;color:var(--ink-2)}
+.warn details{border-top:1px solid var(--spike-rule);margin-top:16px;padding-top:14px}
+.warn details+details{margin-top:14px}
+.warn summary{cursor:pointer;font-weight:600}
+.warn details p{font-size:.94rem;color:var(--ink-2);margin-top:10px}
+.warn pre{margin:10px 0 0;padding:11px 14px;background:var(--surface);border:1px solid var(--spike-rule);
+  border-radius:7px;font-size:.78rem;overflow-x:auto;color:var(--ink)}
+.warn code{background:var(--surface)}
+
+/* ---------- places / source ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;margin-top:44px}
+.two h3{font-size:1.14rem;font-weight:600;margin-bottom:12px}
+.kv{margin:0;border-top:2px solid var(--ink)}
+.kv div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:14px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.kv dt{color:var(--ink-2);font-size:.95rem}
+.kv dd{margin:0;font-size:.95rem;overflow-wrap:anywhere}
+.two p{color:var(--ink-2);font-size:.96rem;margin-top:14px}
+.two .term pre{font-size:.78rem}
+
+/* ---------- footer ---------- */
+footer{background:var(--pine);color:var(--mist-2);margin-top:0;padding-block:56px 64px;font-size:.95rem}
+footer a{color:var(--mist)}
+.foot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:56px}
+.foot p{max-width:40em}
+.foot p+p{margin-top:14px}
+.foot strong{color:var(--mist);font-weight:600}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+
+@media (max-width:900px){
+  .hero-grid,.demo,.fork,.agents,.get,.two,.foot{grid-template-columns:minmax(0,1fr)}
+  .fork,.agents,.get,.two,.foot{gap:36px}
+  .hero-grid{padding-top:28px}
+  .hero-copy{padding-bottom:20px}
+  .stand{max-width:340px;margin-inline:auto}
+  .bar nav a:not(.keep){display:none}
+  .path-steps{grid-template-columns:minmax(0,1fr);border-top:0}
+  .path-steps li{display:grid;grid-template-columns:3rem minmax(0,1fr);column-gap:8px;padding:20px 0;
+    border-top:1px solid var(--rule-2)}
+  .path-steps li::before{grid-row:span 2;margin:0;font-size:2rem}
+  .feats{grid-template-columns:minmax(0,1fr)}
+  .sec{padding-top:72px}
+}
+@media (min-width:901px) and (max-width:1060px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){
+  body{font-size:16px}
+  .shell{padding-inline:20px}
+  .doc{padding:22px 16px 20px 6px}
+  .kv div{grid-template-columns:minmax(0,1fr);gap:2px}
+  .cmp th,.cmp td{padding-right:10px;font-size:.9rem}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
 
-<header>
-  <svg class="mark" viewBox="0 0 512 512" aria-label="Sedge">
-    <rect width="512" height="512" rx="114" fill="var(--accent)"></rect>
-    <g fill="none" stroke="#EAF3EE" stroke-width="26" stroke-linecap="round">
-      <path d="M256 410 C 256 300, 238 212, 188 140"></path>
-      <path d="M256 410 C 256 318, 300 232, 358 176"></path>
-      <path d="M256 410 C 256 344, 214 306, 150 284"></path>
-    </g>
-    <g fill="#9BD9BC">
-      <circle cx="188" cy="140" r="21"></circle>
-      <circle cx="358" cy="176" r="21"></circle>
-      <circle cx="150" cy="284" r="21"></circle>
-    </g>
-    <circle cx="256" cy="410" r="24" fill="#EAF3EE"></circle>
-  </svg>
-  <h1>Sedge</h1>
-  <p class="tag">A local-first knowledge base. Your notes stay in your own files, on your own machine.</p>
-  <div class="pills">
-    <span class="pill">No account</span>
-    <span class="pill">No subscription</span>
-    <span class="pill">Open source</span>
+<header class="hero">
+  <div class="shell">
+    <div class="bar">
+      <a class="brand" href="#top" id="top" aria-label="Sedge home">
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="114" fill="#3E7F68"/>
+          <g fill="none" stroke="#EAF3EE" stroke-width="26" stroke-linecap="round">
+            <path d="M256 410 C 256 300, 238 212, 188 140"/><path d="M256 410 C 256 318, 300 232, 358 176"/><path d="M256 410 C 256 344, 214 306, 150 284"/>
+          </g>
+          <g fill="#9BD9BC"><circle cx="188" cy="140" r="21"/><circle cx="358" cy="176" r="21"/><circle cx="150" cy="284" r="21"/></g>
+          <circle cx="256" cy="410" r="24" fill="#EAF3EE"/>
+        </svg>
+        Sedge
+      </a>
+      <nav aria-label="Sections">
+        <a href="#blocks">How notes are stored</a>
+        <a href="#features">Features</a>
+        <a href="#agents">Agents and scripts</a>
+        <a href="#download" class="keep">Download</a>
+        <a href="https://github.com/novaBT-labs/Sedge-" class="keep">GitHub</a>
+      </nav>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>A knowledge base that lives in a folder you own.</h1>
+        <p class="lede">Sedge is a desktop app for notes that link to each other: outlines, documents, daily notes, databases and a graph of everything you have written. It runs entirely on your computer.</p>
+        <div class="cta">
+          <a class="btn" id="heroDl" href="#download"><span id="heroDlLabel">Download Sedge</span><small id="heroDlMeta">macOS, Windows and Linux</small></a>
+          <a class="btn-quiet" href="https://github.com/novaBT-labs/Sedge-">Read the source</a>
+        </div>
+        <ul class="never">
+          <li>No account</li>
+          <li>No subscription</li>
+          <li>No telemetry</li>
+          <li>Free software, AGPL v3</li>
+        </ul>
+      </div>
+
+      <svg class="stand" viewBox="0 0 440 470" role="img" aria-label="Sedge stems growing from one root, each ending in a node, with faint links between the nodes">
+        <path class="edge" d="M92 150 L204 62 L318 118 L388 232 M92 150 L46 276 M204 62 L262 196 L318 118 M262 196 L388 232 M46 276 L150 300 L262 196"/>
+        <path class="stem" pathLength="1" style="--i:0" d="M220 462 C 218 330, 196 210, 204 62"/>
+        <path class="stem" pathLength="1" style="--i:1" d="M220 462 C 214 340, 160 240, 92 150"/>
+        <path class="stem" pathLength="1" style="--i:2" d="M220 462 C 228 330, 276 210, 318 118"/>
+        <path class="stem" pathLength="1" style="--i:3" d="M220 462 C 224 380, 246 280, 262 196"/>
+        <path class="stem" pathLength="1" style="--i:4" d="M220 462 C 212 390, 130 320, 46 276"/>
+        <path class="stem" pathLength="1" style="--i:5" d="M220 462 C 232 380, 320 300, 388 232"/>
+        <path class="stem" pathLength="1" style="--i:6" d="M220 462 C 216 410, 186 350, 150 300"/>
+        <circle class="node" style="--i:0" cx="204" cy="62" r="13"/>
+        <circle class="node" style="--i:1" cx="92" cy="150" r="11"/>
+        <circle class="node" style="--i:2" cx="318" cy="118" r="12"/>
+        <circle class="node" style="--i:3" cx="262" cy="196" r="9"/>
+        <circle class="node" style="--i:4" cx="46" cy="276" r="10"/>
+        <circle class="node" style="--i:5" cx="388" cy="232" r="11"/>
+        <circle class="node" style="--i:6" cx="150" cy="300" r="8"/>
+        <circle class="root" cx="220" cy="462" r="12"/>
+      </svg>
+    </div>
   </div>
 </header>
 
-<div class="dl">
-  <h2>Download</h2>
-  <div id="downloads">
-    <div class="empty" id="loading">Loading the latest release…</div>
+<main id="main">
+
+<section class="sec shell" id="blocks">
+  <h2>A note is a file. <span style="display:inline-block">A paragraph has an address.</span></h2>
+  <p class="intro">Every heading, paragraph, list and quote in Sedge is a block with a permanent ID. Link to one and the link keeps working after you rename the note or move it to another notebook. Pick a block in the note below to see where it sits in the file on your disk.</p>
+
+  <div class="demo">
+    <div class="doc">
+      <div class="doc-title">Field notes</div>
+      <button type="button" class="blk" data-id="20260913233902-k4m1qzd" aria-pressed="false"><span class="h">Sedges have edges</span></button>
+      <button type="button" class="blk" data-id="20260913233915-7hx2rnb" aria-pressed="true">A sedge stem is solid and three-sided. Roll it between your fingers and you feel the corners, which is how you tell it from a <span class="ref">grass</span>.</button>
+      <button type="button" class="blk" data-id="20260913234040-w9c5eta" aria-pressed="false"><span class="q">Sedges have edges, rushes are round, grasses have knees that bend to the ground.</span></button>
+      <div class="addr">
+        Link to this block from any other note
+        <output id="addr" aria-live="polite"><code id="addrCode">sedge://blocks/20260913233915-7hx2rnb</code><button type="button" class="copy" id="addrCopy">Copy link</button></output>
+      </div>
+    </div>
+    <div class="disk" aria-label="The same note as it is stored on disk">
+      <div class="path">~/Sedge/data/20260911101500-b2n8vfa/<b>20260913233816-8s3oz31.sy</b></div>
+<pre><span class="n">{</span><span class="n">  "ID": "20260913233816-8s3oz31",</span><span class="n">  "Spec": "2",</span><span class="n">  "Type": "NodeDocument",</span><span class="n">  "Properties": { "title": "Field notes", "type": "doc" },</span><span class="n">  "Children": [</span><span class="n" data-for="20260913233902-k4m1qzd">    { "Type": "<i>NodeHeading</i>", "HeadingLevel": 2,</span><span class="n" data-for="20260913233902-k4m1qzd">      "ID": "20260913233902-k4m1qzd",</span><span class="n" data-for="20260913233902-k4m1qzd">      "Children": [ { "Type": "NodeText",</span><span class="n" data-for="20260913233902-k4m1qzd">        "Data": "Sedges have edges" } ] },</span><span class="n on" data-for="20260913233915-7hx2rnb">    { "Type": "<i>NodeParagraph</i>",</span><span class="n on" data-for="20260913233915-7hx2rnb">      "ID": "20260913233915-7hx2rnb",</span><span class="n on" data-for="20260913233915-7hx2rnb">      "Children": [</span><span class="n on" data-for="20260913233915-7hx2rnb">        { "Type": "NodeText", "Data": "A sedge stem is…" },</span><span class="n on" data-for="20260913233915-7hx2rnb">        { "Type": "NodeTextMark", "TextMarkType": "<i>block-ref</i>",</span><span class="n on" data-for="20260913233915-7hx2rnb">          "TextMarkBlockRefID": "20260902081144-p0d3lys",</span><span class="n on" data-for="20260913233915-7hx2rnb">          "TextMarkTextContent": "grass" } ] },</span><span class="n" data-for="20260913234040-w9c5eta">    { "Type": "<i>NodeBlockquote</i>",</span><span class="n" data-for="20260913234040-w9c5eta">      "ID": "20260913234040-w9c5eta",</span><span class="n" data-for="20260913234040-w9c5eta">      "Children": [ { "Type": "NodeParagraph",</span><span class="n" data-for="20260913234040-w9c5eta">        "ID": "20260913234041-m6r0jhu", … } ] }</span><span class="n">  ]</span><span class="n">}</span></pre>
+    </div>
   </div>
-</div>
+  <p class="note">The file is shortened here to fit: each block also records when it was last updated. The full format is written down in <a href="https://github.com/novaBT-labs/Sedge-/blob/rebrand/docs/SY-FORMAT.md">SY-FORMAT.md</a> and the folder layout in <a href="https://github.com/novaBT-labs/Sedge-/blob/rebrand/docs/WORKSPACE.md">WORKSPACE.md</a>.</p>
+</section>
 
-<div class="warn">
-  <h2>First launch: your OS will warn you</h2>
-  <p>Sedge isn't code-signed — signing certificates cost money and this is a personal
-     project. Your operating system can't tell "unsigned" from "unsafe", so it will
-     object the first time. Here's how to get past it.</p>
-
-  <div class="os">macOS</div>
-  <p style="margin-bottom:8px">Drag Sedge to Applications, then run this once in Terminal:</p>
-  <pre><code>xattr -dr com.apple.quarantine /Applications/Sedge.app</code></pre>
-  <p>Or right-click the app → <strong>Open</strong> → <strong>Open</strong> in the dialog.</p>
-
-  <div class="os">Windows</div>
-  <p>SmartScreen shows “Windows protected your PC”. Click <strong>More info</strong>,
-     then <strong>Run anyway</strong>.</p>
-
-  <div class="os">Linux</div>
-  <p>Make the AppImage executable (<code>chmod +x Sedge-*.AppImage</code>) and run it,
-     or install the <code>.deb</code>.</p>
-
-  <p style="margin-top:16px">Every release ships a <code>SHA256SUMS.txt</code> so you can verify
-     what you downloaded.</p>
-</div>
-
-<section>
-  <h2 class="sec">What it is</h2>
-  <p class="lede">A block-based editor for notes that link to each other — outlines,
-     documents, daily notes, a searchable graph of everything you've written. It runs
-     entirely on your machine, and your notes are plain files in a folder you choose.</p>
-  <div class="feat">
+<section class="sec shell" id="fork">
+  <div class="fork">
     <div>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M12 3v18"/></svg>
-      <b>Nothing to sign up for</b>
-      <p>There is no account system at all. Open it and start writing.</p>
+      <h2>SiYuan, with the vendor taken out.</h2>
+      <p class="intro">Sedge is a fork of <a href="https://github.com/siyuan-note/siyuan">SiYuan</a>. It keeps the editor, the block model and the plugin ecosystem, and removes everything that needs someone else's server.</p>
     </div>
     <div>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-      <b>Your files, your disk</b>
-      <p>Notes live in a normal folder. Back them up however you already back things up.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/></svg>
-      <b>Sync is optional and yours</b>
-      <p>Point it at your own S3 bucket, a WebDAV server, or a synced folder. No middleman.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
-      <b>Plugins and themes work</b>
-      <p>Reads the same public community index, so existing extensions keep working.</p>
+      <table class="cmp">
+        <thead><tr><th scope="col"><span class="skip">What</span></th><th scope="col">SiYuan</th><th scope="col">Sedge</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Account</th><td>Needed for sync and paid features</td><td>There is no account system</td></tr>
+          <tr><th scope="row">Subscription</th><td>Unlocks some features</td><td>Every feature is available</td></tr>
+          <tr><th scope="row">Sync</th><td>Official cloud, S3, WebDAV, local</td><td>S3, WebDAV or a local folder</td></tr>
+          <tr><th scope="row">Telemetry</th><td>Sent to the vendor</td><td>Removed</td></tr>
+          <tr><th scope="row">Plugins and themes</th><td>Marketplace</td><td>The same public marketplace</td></tr>
+        </tbody>
+      </table>
+      <p class="same">Notes made in SiYuan open as they are. The <code>.sy</code> file format and <code>siyuan://</code> links are unchanged, and both apps can be installed side by side.</p>
     </div>
   </div>
 </section>
 
+<section class="sec shell" id="write">
+  <h2>What happens between a keystroke and your disk.</h2>
+  <p class="intro">The app is two programs: a kernel written in Go that owns your files, and an editor that talks to it over a local connection. An edit takes this route.</p>
+  <ol class="path-steps">
+    <li><h3>You type</h3><p>The editor sends the change as a small operation, together with the exact operation that would undo it.</p></li>
+    <li><h3>The file is locked</h3><p>The kernel takes a lock on that one note, so a sync or a second window cannot write over it.</p></li>
+    <li><h3>The note is saved</h3><p>The whole file is replaced in one step. A crash leaves the old version or the new one, never half of each.</p></li>
+    <li><h3>Search catches up</h3><p>The changed blocks go into a SQLite full-text index in the background. Saving never waits for it.</p></li>
+    <li><h3>Sync, if you set it up</h3><p>Changes are split into chunks, encrypted on your computer with AES-256, then sent to your storage.</p></li>
+  </ol>
+  <div class="aside">
+    <strong>The search index is disposable.</strong>
+    <p>Your files are the only copy that matters. Delete the index and Sedge reads every note again at the next start and rebuilds it. Nothing you wrote is stored only in a database.</p>
+  </div>
+</section>
+
+<section class="sec shell" id="features">
+  <h2>What you can do with it.</h2>
+  <dl class="feats">
+    <div><dt>Links and backlinks</dt><dd>Reference any block from any note. Each note lists what points at it, and what mentions it without linking yet.</dd></div>
+    <div><dt>Graph</dt><dd>See one note's neighbours or the whole workspace as a graph, and filter it by block type or tag.</dd></div>
+    <div><dt>Databases</dt><dd>Turn blocks into rows with typed columns, then view them as a table or cards, with filters, sorting and grouping.</dd></div>
+    <div><dt>Daily notes and templates</dt><dd>One shortcut opens today's note. Templates fill in new notes, and a template manager keeps them in order.</dd></div>
+    <div><dt>Flashcards</dt><dd>Make a card from any block and review it on a spaced-repetition schedule.</dd></div>
+    <div><dt>Search and SQL</dt><dd>Full-text search across every block, or write a SQL query and embed its live result inside a note.</dd></div>
+    <div><dt>Encrypted notebooks</dt><dd>Lock a notebook with a password. Notes, attachments, file names and its search index are all encrypted on disk.</dd></div>
+    <div><dt>Sync to your own storage</dt><dd>An S3 bucket, a WebDAV server or a folder on another drive. The storage only ever holds encrypted chunks.</dd></div>
+    <div><dt>Snapshots and history</dt><dd>Go back to an earlier version of a note, or roll the whole workspace back to a snapshot.</dd></div>
+    <div><dt>PDF notes</dt><dd>Highlight a passage in a PDF and link to that exact spot from a note.</dd></div>
+    <div><dt>Import and export</dt><dd>Bring in Markdown. Take notes out as Markdown, PDF, HTML or Word.</dd></div>
+    <div><dt>Plugins and themes</dt><dd>Install from the public community marketplace. Extensions written for SiYuan keep working.</dd></div>
+  </dl>
+</section>
+
+<section class="sec shell" id="agents">
+  <h2>Let an agent or a script work in your notes.</h2>
+  <p class="intro">Everything the app can do, it does through the kernel, and the kernel is open to you on your own machine.</p>
+  <div class="agents">
+    <div class="ways">
+      <div>
+        <h3>MCP server, built in</h3>
+        <p>Point an AI client that speaks the Model Context Protocol at Sedge and it can search, read and edit the open workspace: notes, blocks, databases, attachments, history and sync.</p>
+      </div>
+      <div>
+        <h3>Command line</h3>
+        <p>The kernel binary has commands for notebooks, documents, blocks, search, SQL, export and sync, so a shell script can do what you would do by hand.</p>
+      </div>
+      <div>
+        <h3>HTTP API</h3>
+        <p>The same local API the editor uses, documented in <a href="https://github.com/novaBT-labs/Sedge-/blob/rebrand/docs/API.md">API.md</a>.</p>
+      </div>
+    </div>
+    <div>
+      <figure class="term" style="margin:0">
+        <figcaption>MCP client configuration</figcaption>
+<pre>{
+  "mcpServers": {
+    "sedge": {
+      "url": "<i>http://127.0.0.1:6806/mcp</i>",
+      "headers": {
+        "Authorization": "<i>Token YOUR_API_TOKEN</i>"
+      }
+    }
+  }
+}</pre>
+      </figure>
+      <p class="note">Sedge has to be running. Find the token under Settings, Auth, API token, and use the port your copy is listening on. The token gives full control of the workspace, so connect only clients you trust.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec shell" id="download">
+  <h2>Download Sedge.</h2>
+  <p class="intro">Free, for macOS, Windows and Linux. Nothing to sign up for: open it and start writing.</p>
+  <div class="get">
+    <div>
+      <ul class="builds" id="builds">
+        <li><a href="https://github.com/novaBT-labs/Sedge-/releases/latest"><span>Choose a build on GitHub</span><span>all platforms</span></a></li>
+      </ul>
+      <p class="rel" id="rel">Each release includes <code>SHA256SUMS.txt</code> so you can check the file you downloaded. <a href="https://github.com/novaBT-labs/Sedge-/releases">All releases</a></p>
+    </div>
+    <div class="warn">
+      <h3>Your computer will warn you the first time</h3>
+      <p>Sedge is not code-signed, because certificates cost money and this is a personal project. The system cannot tell unsigned from unsafe, so it asks before opening the app.</p>
+      <details data-os="mac">
+        <summary>macOS</summary>
+        <p>Drag Sedge to Applications, then run this once in Terminal:</p>
+        <pre>xattr -dr com.apple.quarantine /Applications/Sedge.app</pre>
+        <p>Or right-click the app, choose Open, then Open again in the dialog.</p>
+      </details>
+      <details data-os="win">
+        <summary>Windows</summary>
+        <p>SmartScreen shows “Windows protected your PC”. Click More info, then Run anyway.</p>
+      </details>
+      <details data-os="linux">
+        <summary>Linux</summary>
+        <p>Make the AppImage executable with <code>chmod +x sedge-*.AppImage</code> and run it, or install the <code>.deb</code>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec shell" id="places">
+  <h2>Where things live, and how to build it yourself.</h2>
+  <div class="two">
+    <div>
+      <h3>On your computer</h3>
+      <dl class="kv">
+        <div><dt>Your notes</dt><dd><code>~/Sedge</code><br>on macOS, <code>~/Library/Application Support/Sedge</code></dd></div>
+        <div><dt>App settings</dt><dd><code>~/.config/sedge</code></dd></div>
+        <div><dt>Links to blocks</dt><dd><code>sedge://blocks/&lt;id&gt;</code></dd></div>
+      </dl>
+      <p>Back the notes folder up the way you back up anything else.</p>
+    </div>
+    <div>
+      <h3>From source</h3>
+      <figure class="term" style="margin:0">
+        <figcaption>Needs Go 1.26+, Node.js 20+ and pnpm</figcaption>
+<pre>git clone https://github.com/novaBT-labs/Sedge-.git
+cd Sedge-
+<i>scripts/dev-run.sh</i></pre>
+      </figure>
+      <p>The script builds the kernel and the editor on the first run, starts the kernel, then opens the app. The <a href="https://github.com/novaBT-labs/Sedge-#readme">README</a> covers packaged builds and the <a href="https://github.com/novaBT-labs/Sedge-/blob/rebrand/docs/ARCHITECTURE.md">architecture guide</a> covers the code.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
 <footer>
-  <p style="max-width:64ch;margin-bottom:12px">
-    <strong>Sedge is a fork of <a href="https://github.com/siyuan-note/siyuan">SiYuan</a></strong>,
-    © 2020–present b3log.org. It is an independent project and is not affiliated with or
-    endorsed by the SiYuan project — please don't send them Sedge bug reports.
-  </p>
-  <p style="margin:0">
-    Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL v3</a>.
-    Source: <a id="repoLink" href="#">github.com/novaBT-labs/Sedge-</a>
-  </p>
+  <div class="shell foot">
+    <div>
+      <p><strong>Sedge is a fork of <a href="https://github.com/siyuan-note/siyuan">SiYuan</a></strong>, © 2020 to present b3log.org. It is an independent project, not affiliated with or endorsed by the SiYuan project. Please do not send them Sedge bug reports.</p>
+      <p>Sedge exists because of the years of work the SiYuan maintainers and contributors put into the original. If you find Sedge useful, consider <a href="https://github.com/siyuan-note/siyuan">supporting SiYuan</a>.</p>
+      <p>Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License v3</a>.</p>
+    </div>
+    <ul>
+      <li><a href="https://github.com/novaBT-labs/Sedge-">Source code</a></li>
+      <li><a href="https://github.com/novaBT-labs/Sedge-/releases">Releases</a></li>
+      <li><a href="https://github.com/novaBT-labs/Sedge-/issues">Report a problem</a></li>
+      <li><a href="https://github.com/novaBT-labs/Sedge-/blob/rebrand/THIRD_PARTY_NOTICES.md">Third-party licences</a></li>
+    </ul>
+  </div>
 </footer>
 
-</div>
-
 <script>
-const REPO = "novaBT-labs/Sedge-";
-document.getElementById("repoLink").href = "https://github.com/" + REPO;
+(() => {
+  const REPO = "novaBT-labs/Sedge-";
 
-const PLATFORMS = [
-  {id:"mac-arm",  label:"macOS · Apple silicon", match:f => /mac.*arm64\.dmg$/i.test(f)},
-  {id:"mac-x64",  label:"macOS · Intel",         match:f => /mac(?!.*arm64).*\.dmg$/i.test(f)},
-  {id:"win",      label:"Windows · x64",         match:f => /\.exe$/i.test(f)},
-  {id:"linux",    label:"Linux · AppImage",      match:f => /\.AppImage$/i.test(f)},
-  {id:"linux-deb",label:"Linux · .deb",          match:f => /\.deb$/i.test(f)},
-];
+  /* block demo: pressing a block marks its lines in the file */
+  const blocks = [...document.querySelectorAll(".blk")];
+  const lines = [...document.querySelectorAll(".disk [data-for]")];
+  const code = document.getElementById("addrCode");
+  const select = id => {
+    blocks.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+    lines.forEach(l => l.classList.toggle("on", l.dataset.for === id));
+    code.textContent = "sedge://blocks/" + id;
+  };
+  blocks.forEach(b => b.addEventListener("click", () => select(b.dataset.id)));
 
-// navigator.platform reports "MacIntel" on Apple silicon too, so it cannot tell
-// the two Macs apart. UA Client Hints can (Chromium only); everywhere else we
-// default to Apple silicon, which is the large majority of Macs in use, and the
-// Intel build stays one click away in the list below.
-const detect = async () => {
-  const ua = navigator.userAgent;
-  if (/Mac/i.test(ua)) {
+  const copy = document.getElementById("addrCopy");
+  copy.addEventListener("click", async () => {
     try {
-      const hints = await navigator.userAgentData?.getHighEntropyValues(["architecture"]);
-      if (hints?.architecture === "x86") return "mac-x64";
-    } catch { /* not supported - fall through */ }
-    return "mac-arm";
-  }
-  if (/Win/i.test(ua)) return "win";
-  if (/Linux|X11/i.test(ua)) return "linux";
-  return null;
-};
-
-const mb = n => (n / 1048576).toFixed(0) + " MB";
-
-const render = async (assets, tag) => {
-  const box = document.getElementById("downloads");
-  const found = PLATFORMS
-    .map(p => ({...p, asset: assets.find(a => p.match(a.name))}))
-    .filter(p => p.asset);
-
-  if (!found.length) { renderEmpty("The latest release has no installers attached yet."); return; }
-
-  const mine = await detect();
-  const primary = found.find(p => p.id === mine) || found[0];
-  const rest = found.filter(p => p !== primary);
-
-  box.innerHTML =
-    `<a class="primary" href="${primary.asset.browser_download_url}">
-       <span>Download for ${primary.label.split(" · ")[0]}</span>
-       <span class="sz">${primary.label.split(" · ")[1] || ""} · ${mb(primary.asset.size)}</span>
-     </a>
-     <div class="others">` +
-    rest.map(p => `<a class="other" href="${p.asset.browser_download_url}">
-        <span>${p.label}</span><span class="sz">${mb(p.asset.size)}</span></a>`).join("") +
-    `</div>
-     <p style="font-family:var(--ui);font-size:12.5px;color:var(--ink-3);margin:14px 0 0;text-align:center">
-       ${tag} · <a href="https://github.com/${REPO}/releases">all releases</a>
-     </p>`;
-};
-
-const renderEmpty = (msg) => {
-  document.getElementById("downloads").innerHTML =
-    `<div class="empty">
-       <p style="margin:0 0 10px">${msg}</p>
-       <p style="margin:0;font-size:13.5px;color:var(--ink-3)">
-         You can still <a href="https://github.com/${REPO}">build it from source</a>.
-       </p>
-     </div>`;
-};
-
-fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
-  .then(r => {
-    if (r.status === 404) throw new Error("no-release");
-    if (!r.ok) throw new Error("http-" + r.status);
-    return r.json();
-  })
-  .then(rel => render(rel.assets || [], rel.tag_name || ""))
-  .catch(err => {
-    renderEmpty(err.message === "no-release"
-      ? "No public release yet — check back shortly."
-      : "Couldn't reach GitHub to list releases.");
+      await navigator.clipboard.writeText(code.textContent);
+      copy.textContent = "Link copied";
+    } catch {
+      copy.textContent = "Select the link to copy it";
+    }
+    setTimeout(() => { copy.textContent = "Copy link"; }, 1800);
   });
+
+  /* downloads: list the installers attached to the latest release */
+  const PLATFORMS = [
+    {id: "mac-arm",   os: "mac",   name: "macOS",   kind: "Apple silicon", match: f => /mac.*arm64\.dmg$/i.test(f)},
+    {id: "mac-x64",   os: "mac",   name: "macOS",   kind: "Intel",         match: f => /mac(?!.*arm64).*\.dmg$/i.test(f)},
+    {id: "win",       os: "win",   name: "Windows", kind: "64-bit",        match: f => /\.exe$/i.test(f)},
+    {id: "linux",     os: "linux", name: "Linux",   kind: "AppImage",      match: f => /\.AppImage$/i.test(f)},
+    {id: "linux-deb", os: "linux", name: "Linux",   kind: ".deb",          match: f => /\.deb$/i.test(f)},
+    {id: "linux-tgz", os: "linux", name: "Linux",   kind: ".tar.gz",       match: f => /linux.*\.tar\.gz$/i.test(f)},
+  ];
+
+  // A Mac reports the same platform string on Apple silicon and Intel. Chromium can
+  // tell them apart; elsewhere assume Apple silicon and keep Intel in the list.
+  const detect = async () => {
+    const ua = navigator.userAgent;
+    if (/Android|iPhone|iPad/i.test(ua)) return null;
+    if (/Mac/i.test(ua)) {
+      try {
+        const hints = await navigator.userAgentData?.getHighEntropyValues(["architecture"]);
+        if (hints?.architecture === "x86") return "mac-x64";
+      } catch { /* not supported */ }
+      return "mac-arm";
+    }
+    if (/Win/i.test(ua)) return "win";
+    if (/Linux|X11/i.test(ua)) return "linux";
+    return null;
+  };
+
+  const mb = n => Math.round(n / 1048576) + " MB";
+  const el = (tag, text, attrs = {}) => {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    return node;
+  };
+
+  detect().then(mine => {
+    const os = PLATFORMS.find(p => p.id === mine)?.os;
+    const open = document.querySelector(`.warn details[data-os="${os}"]`);
+    if (open) open.open = true;
+
+    fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(rel => {
+        const found = PLATFORMS
+          .map(p => ({...p, asset: (rel.assets || []).find(a => p.match(a.name))}))
+          .filter(p => p.asset);
+        if (!found.length) return;
+
+        const list = document.getElementById("builds");
+        list.replaceChildren(...found.map(p => {
+          const li = el("li");
+          if (p.id === mine) li.className = "mine";
+          const a = el("a", "", {href: p.asset.browser_download_url});
+          a.append(el("span", `${p.name}, ${p.kind}`), el("span", mb(p.asset.size)));
+          li.append(a);
+          return li;
+        }));
+
+        const rel_ = document.getElementById("rel");
+        rel_.prepend(el("span", `Version ${rel.tag_name}. `));
+
+        const primary = found.find(p => p.id === mine);
+        if (primary) {
+          document.getElementById("heroDl").href = primary.asset.browser_download_url;
+          document.getElementById("heroDlLabel").textContent = `Download for ${primary.name}`;
+          document.getElementById("heroDlMeta").textContent = `${primary.kind}, ${mb(primary.asset.size)}, ${rel.tag_name}`;
+        }
+      })
+      .catch(() => { /* the static link to the releases page stays */ });
+  });
+})();
 </script>
 </body>
 </html>
